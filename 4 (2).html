@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>三英傑おしゃべりクイズ 〜信長・秀吉・家康が声で喋る！〜</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for Japanese Historical Vibe -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Yuji+Syuku&family=M+PLUS+Rounded+1c:wght@700;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Shippori Mincho', serif;
+            background: #0f0b08;
+            color: #f8fafc;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 50% 20%, rgba(180, 83, 9, 0.15) 0%, transparent 60%),
+                radial-gradient(circle at 80% 80%, rgba(220, 38, 38, 0.1) 0%, transparent 50%);
+        }
+
+        .font-yuji {
+            font-family: 'Yuji Syuku', serif;
+        }
+
+        .font-round {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+        }
+
+        /* Gold Japanese Border Panel */
+        .nobunaga-card {
+            background: rgba(24, 18, 15, 0.92);
+            border: 2px solid #d97706;
+            box-shadow: 0 0 25px rgba(217, 119, 6, 0.25), inset 0 0 15px rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+        }
+
+        .speech-bubble {
+            position: relative;
+            background: #2a1f19;
+            border: 2px solid #f59e0b;
+            border-radius: 1rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 0 12px 12px 12px;
+            border-style: solid;
+            border-color: transparent transparent #f59e0b transparent;
+        }
+
+        /* Japanese Option Buttons */
+        .option-btn {
+            background: linear-gradient(135deg, #2a201c 0%, #17120e 100%);
+            border: 2px solid #78350f;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #fbbf24;
+            background: linear-gradient(135deg, #451a03 0%, #270e02 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3);
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        /* Warlord Selector Card */
+        .warlord-select-card {
+            background: linear-gradient(145deg, #231913 0%, #140d09 100%);
+            border: 2px solid #78350f;
+            transition: all 0.25s ease;
+        }
+        .warlord-select-card:hover {
+            border-color: #f59e0b;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 20px rgba(245, 158, 11, 0.25);
+        }
+
+        /* Pulsing voice indicator */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+
+        .speaking-glow {
+            animation: pulse-ring 1.2s infinite ease-in-out;
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.7);
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6 flex flex-col items-center justify-center min-h-screen select-none">
+
+    <div class="w-full max-w-2xl flex flex-col gap-4">
+
+        <!-- Header Controls & Crest -->
+        <header class="nobunaga-card rounded-2xl p-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div id="header-crest-icon" class="w-10 h-10 rounded-full bg-amber-900/60 border border-amber-500 flex items-center justify-center text-amber-400 text-xl font-black shadow-inner">
+                    英
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-yuji text-amber-300 font-bold tracking-wider">三英傑おしゃべりクイズ</h1>
+                    <p id="header-subtitle" class="text-xs text-amber-200/70">男武将の声で喋る！信長・秀吉・家康</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <button id="btn-audio-mode" onclick="toggleAudioMode()" class="px-2.5 py-1.5 rounded-lg bg-amber-950 border border-amber-600 text-xs text-amber-300 font-bold hover:bg-amber-900 transition flex items-center gap-1">
+                    <span id="audio-mode-text">⚡ 爆速男声</span>
+                </button>
+                <button id="btn-audio-toggle" onclick="toggleAudio()" class="px-3 py-1.5 rounded-lg bg-amber-950 border border-amber-600 text-xs text-amber-300 font-bold hover:bg-amber-900 transition flex items-center gap-1.5">
+                    <i id="audio-icon" class="fa-solid fa-volume-high"></i>
+                    <span id="audio-status-text">音声ON</span>
+                </button>
+                <button onclick="openStartModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-900/80 border border-amber-500 text-xs text-amber-200 font-bold hover:bg-amber-800 transition">
+                    <i class="fa-solid fa-users"></i> 武将変更
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Portrait Canvas & Speech Area -->
+        <main class="nobunaga-card rounded-3xl p-4 sm:p-6 flex flex-col items-center gap-4 relative overflow-hidden">
+            
+            <!-- Oda / Toyotomi / Tokugawa Background Crest Overlay -->
+            <div class="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none">
+                <i id="bg-crest-symbol" class="fa-solid fa-shield-halved text-[240px] text-amber-500"></i>
+            </div>
+
+            <!-- Score / Progress Bar -->
+            <div class="w-full flex items-center justify-between text-xs font-bold text-amber-300 border-b border-amber-900/60 pb-2">
+                <div class="flex items-center gap-2">
+                    <span class="bg-amber-950 px-2.5 py-1 rounded-md border border-amber-700">第 <span id="current-q-num" class="text-amber-400 text-sm">1</span> / <span id="total-q-num">10</span> 問</span>
+                    <span id="badge-warlord-name" class="bg-amber-900/80 px-2 py-0.5 rounded text-[11px] text-amber-200 border border-amber-600">織田信長編</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-emerald-400"><i class="fa-solid fa-circle-check"></i> 正解: <span id="score-val" class="text-sm">0</span></span>
+                    <span class="text-amber-400"><i class="fa-solid fa-fire"></i> 連勝: <span id="combo-val" class="text-sm">0</span></span>
+                </div>
+            </div>
+
+            <!-- Warlord Canvas Portrait -->
+            <div class="relative flex flex-col items-center my-1">
+                <div id="portrait-wrapper" class="relative w-48 h-48 sm:w-56 sm:h-56 rounded-full border-4 border-amber-600/80 bg-stone-900 shadow-2xl overflow-hidden transition-all duration-300">
+                    <canvas id="warlord-canvas" width="240" height="240" class="w-full h-full object-cover cursor-pointer" onclick="speakCurrentQuestion()"></canvas>
+                </div>
+                
+                <!-- Emotion Badge -->
+                <div id="emotion-badge" class="mt-2 px-3 py-0.5 rounded-full bg-amber-900/80 border border-amber-500 text-[11px] font-bold text-amber-200 shadow-md">
+                    👑 通常のお顔
+                </div>
+            </div>
+
+            <!-- Warlord Speech Bubble -->
+            <div class="speech-bubble w-full p-4 text-center z-10">
+                <p id="warlord-speech" class="text-base sm:text-lg font-yuji text-amber-100 font-bold leading-relaxed tracking-wide min-h-[3.5rem] flex items-center justify-center">
+                    「準備はよいか！武将を選んで挑むのじゃ！」
+                </p>
+                <div class="mt-1 flex justify-center">
+                    <button onclick="speakCurrentQuestion()" class="text-xs text-amber-400/80 hover:text-amber-300 flex items-center gap-1 underline">
+                        <i class="fa-solid fa-comment-dots"></i> もう一度声を聴く
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Options Grid -->
+            <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full mt-1 z-10">
+                <button onclick="selectOption(0)" id="opt-0" class="option-btn p-3.5 rounded-xl text-left flex items-center space-x-3 text-amber-100 font-bold text-sm sm:text-base">
+                    <span class="w-7 h-7 rounded-lg bg-amber-900/80 border border-amber-600 flex items-center justify-center text-amber-300 text-xs font-black">1</span>
+                    <span class="opt-text flex-1">選択肢1</span>
+                </button>
+                <button onclick="selectOption(1)" id="opt-1" class="option-btn p-3.5 rounded-xl text-left flex items-center space-x-3 text-amber-100 font-bold text-sm sm:text-base">
+                    <span class="w-7 h-7 rounded-lg bg-amber-900/80 border border-amber-600 flex items-center justify-center text-amber-300 text-xs font-black">2</span>
+                    <span class="opt-text flex-1">選択肢2</span>
+                </button>
+                <button onclick="selectOption(2)" id="opt-2" class="option-btn p-3.5 rounded-xl text-left flex items-center space-x-3 text-amber-100 font-bold text-sm sm:text-base">
+                    <span class="w-7 h-7 rounded-lg bg-amber-900/80 border border-amber-600 flex items-center justify-center text-amber-300 text-xs font-black">3</span>
+                    <span class="opt-text flex-1">選択肢3</span>
+                </button>
+                <button onclick="selectOption(3)" id="opt-3" class="option-btn p-3.5 rounded-xl text-left flex items-center space-x-3 text-amber-100 font-bold text-sm sm:text-base">
+                    <span class="w-7 h-7 rounded-lg bg-amber-900/80 border border-amber-600 flex items-center justify-center text-amber-300 text-xs font-black">4</span>
+                    <span class="opt-text flex-1">選択肢4</span>
+                </button>
+            </div>
+
+            <!-- Next Button (Hidden until answered) -->
+            <button id="btn-next" onclick="nextQuestion()" class="hidden w-full py-3 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 font-black text-base shadow-lg transition transform hover:-translate-y-0.5 z-10">
+                次の問題へ進む <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+
+        </main>
+
+        <!-- Start / Warlord Selection Modal -->
+        <div id="start-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 z-50 overflow-y-auto">
+            <div class="nobunaga-card max-w-xl w-full p-5 sm:p-7 rounded-3xl text-center flex flex-col items-center gap-4 my-auto">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-yuji text-amber-300 font-extrabold mb-1">戦国三英傑おしゃべりクイズ</h2>
+                    <p class="text-xs sm:text-sm text-amber-100/80">
+                        声が出で口が動く！どの武将のクイズに挑戦いたすか？
+                    </p>
+                </div>
+
+                <!-- 3 Warlords + Mix Selection Cards Grid -->
+                <div class="grid grid-cols-2 gap-3 w-full my-2">
+                    
+                    <!-- Oda Nobunaga -->
+                    <button onclick="startGame('nobunaga')" class="warlord-select-card p-3 sm:p-4 rounded-2xl flex flex-col items-center text-center gap-2 group cursor-pointer">
+                        <div class="w-14 h-14 rounded-full bg-amber-950 border-2 border-amber-500 flex items-center justify-center text-2xl shadow-lg group-hover:scale-110 transition">
+                            🏯
+                        </div>
+                        <div>
+                            <div class="font-yuji text-base text-amber-300 font-bold">織田信長 公</div>
+                            <div class="text-[11px] text-amber-200/70">「天下布武」革新の英傑</div>
+                        </div>
+                    </button>
+
+                    <!-- Toyotomi Hideyoshi -->
+                    <button onclick="startGame('hideyoshi')" class="warlord-select-card p-3 sm:p-4 rounded-2xl flex flex-col items-center text-center gap-2 group cursor-pointer">
+                        <div class="w-14 h-14 rounded-full bg-amber-950 border-2 border-yellow-500 flex items-center justify-center text-2xl shadow-lg group-hover:scale-110 transition">
+                            🏮
+                        </div>
+                        <div>
+                            <div class="font-yuji text-base text-yellow-300 font-bold">豊臣秀吉 公</div>
+                            <div class="text-[11px] text-amber-200/70">「天下人」陽気な太閤</div>
+                        </div>
+                    </button>
+
+                    <!-- Tokugawa Ieyasu -->
+                    <button onclick="startGame('ieyasu')" class="warlord-select-card p-3 sm:p-4 rounded-2xl flex flex-col items-center text-center gap-2 group cursor-pointer">
+                        <div class="w-14 h-14 rounded-full bg-amber-950 border-2 border-emerald-500 flex items-center justify-center text-2xl shadow-lg group-hover:scale-110 transition">
+                            🍵
+                        </div>
+                        <div>
+                            <div class="font-yuji text-base text-emerald-300 font-bold">徳川家康 公</div>
+                            <div class="text-[11px] text-amber-200/70">「江戸幕府」深謀遠慮</div>
+                        </div>
+                    </button>
+
+                    <!-- San-Eiketsu Mix -->
+                    <button onclick="startGame('mix')" class="warlord-select-card p-3 sm:p-4 rounded-2xl flex flex-col items-center text-center gap-2 group cursor-pointer border-amber-400 bg-amber-950/40">
+                        <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-amber-700 to-amber-500 border-2 border-amber-300 flex items-center justify-center text-2xl shadow-lg group-hover:scale-110 transition">
+                            ⚔️
+                        </div>
+                        <div>
+                            <div class="font-yuji text-base text-amber-200 font-bold">三英傑 MIX</div>
+                            <div class="text-[11px] text-amber-200/70">3人総出の総合クイズ</div>
+                        </div>
+                    </button>
+
+                </div>
+
+                <div class="text-xs text-amber-300/80 bg-amber-950/80 px-4 py-2 rounded-xl border border-amber-800/60 w-full text-center">
+                    <i class="fa-solid fa-volume-high text-amber-400 mr-1"></i> 男性ボイス（Web Speech API）で重厚に喋ります！
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Modal -->
+        <div id="result-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 z-50">
+            <div class="nobunaga-card max-w-md w-full p-6 sm:p-8 rounded-3xl text-center flex flex-col items-center gap-5">
+                <div id="result-icon" class="text-6xl">
+                    🏆
+                </div>
+                <div>
+                    <h2 id="result-title" class="text-2xl font-yuji text-amber-300 font-extrabold mb-2">お知恵調べ 終了！</h2>
+                    <p id="result-desc" class="text-sm text-amber-100/90 leading-relaxed font-yuji">
+                        結果発表じゃ！
+                    </p>
+                </div>
+                <div class="bg-stone-900/80 border border-amber-700/60 rounded-2xl p-4 w-full flex justify-around text-center">
+                    <div>
+                        <div class="text-xs text-amber-400">正解数</div>
+                        <div id="result-score" class="text-2xl font-black text-amber-200">0 / 10</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-amber-400">評価</div>
+                        <div id="result-rank" class="text-lg font-bold text-amber-300">天下人級</div>
+                    </div>
+                </div>
+                <button onclick="openStartModal()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-400 text-stone-950 font-black text-base shadow-xl hover:from-amber-400 hover:to-amber-300 transition">
+                    <i class="fa-solid fa-rotate-right mr-2"></i> 別のコース・武将で挑戦する
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* ===================================================
+           STREAMING_CHUNK:Defining Comprehensive Quiz Database for 3 Warlords...
+           =================================================== */
+        const QUIZ_DATABASE = {
+            nobunaga: [
+                {
+                    q: "我が幼名（子供の頃の名前）は何と申すか知っておるか？",
+                    options: ["吉法師", "竹千代", "日吉丸", "梵天丸"],
+                    answer: 0,
+                    exp: "我が幼名は『吉法師（きっぽうし）』じゃ！竹千代は家康、日吉丸は秀吉の幼名であるぞ。"
+                },
+                {
+                    q: "『天下布武』の朱印を掲げた我が本拠地の城はどこじゃ？",
+                    options: ["安土城", "大阪城", "江戸城", "姫路城"],
+                    answer: 0,
+                    exp: "琵琶湖のほとりに建てた『安土城』じゃ！我が天下布武の象徴よ。"
+                },
+                {
+                    q: "桶狭間の戦いにて、大軍を率いて侵攻してきた敵将は誰じゃ？",
+                    options: ["今川義元", "武田信玄", "上杉謙信", "北条氏康"],
+                    answer: 0,
+                    exp: "駿河の『今川義元』じゃ！奇襲にて見事打ち取ってみせたわ！"
+                },
+                {
+                    q: "我が好んだ幸若舞『敦盛』の一節。「人間何年」と歌うか？",
+                    options: ["五十年", "百年", "三十年", "五百年"],
+                    answer: 0,
+                    exp: "「人間五十年、化天のうちをくらぶれば、夢幻の如くなり」じゃ！"
+                },
+                {
+                    q: "南蛮人より譲り受け、我も大いに愛好した甘きハイカラなお菓子は？",
+                    options: ["金平糖", "どら焼き", "水羊羹", "みたらし団子"],
+                    answer: 0,
+                    exp: "ポルトガルより渡来した『金平糖』じゃ！瓶に入ったその甘さに感動したぞ。"
+                },
+                {
+                    q: "長篠の戦いにて、武田騎馬隊を破った我の斬新な武器は？",
+                    options: ["火縄銃（鉄砲）", "竹槍", "日本刀", "ダイナマイト"],
+                    answer: 0,
+                    exp: "三段撃ちの『火縄銃』じゃ！3,000丁の鉄砲隊で武田軍を圧倒したのじゃ。"
+                },
+                {
+                    q: "我が愛刀『へし切長谷部』。この名の由来となった切られた者は何者？",
+                    options: ["棚の下に隠れた茶坊主", "夜陰に紛れた忍者", "敵の騎馬兵", "盗賊の頭領"],
+                    answer: 0,
+                    exp: "膳棚の下に隠れた茶坊主を、棚ごと「へし切って」倒したことが由来じゃ！"
+                },
+                {
+                    q: "計算の儀じゃ！我が鉄砲隊「15丁」が3つの部隊ある。合計何丁じゃ？",
+                    options: ["45丁", "30丁", "50丁", "60丁"],
+                    answer: 0,
+                    exp: "15 × 3 = 45じゃ！見事な計算力である。"
+                },
+                {
+                    q: "我の命によって行われた、比叡山延暦寺の焼き打ちは西暦何年じゃ？",
+                    options: ["1571年", "1600年", "1543年", "1868年"],
+                    answer: 0,
+                    exp: "元亀2年（1571年）じゃ！旧体制を打破するため容赦はせぬ！"
+                },
+                {
+                    q: "我が弟でありながら、我に反逆して敗れ去った者は誰じゃ？",
+                    options: ["織田信行（勝長）", "織田有楽斎", "織田信雄", "織田信孝"],
+                    answer: 0,
+                    exp: "弟の『織田信行』じゃ。家督を巡って争い、我が手で始末した。"
+                }
+            ],
+            hideyoshi: [
+                {
+                    q: "わしの幼名（子供の頃の名前）は何というか知っておるか？",
+                    options: ["日吉丸", "吉法師", "竹千代", "犬千代"],
+                    answer: 0,
+                    exp: "わしの幼名は『日吉丸（ひよしまる）』じゃ！日吉大社にちなんで付けられたんじゃよ。"
+                },
+                {
+                    q: "わしが天下人となって築城した、金色燦然たる巨大なお城はどこじゃ？",
+                    options: ["大坂城（大阪城）", "安土城", "姫路城", "小田原城"],
+                    answer: 0,
+                    exp: "絢爛豪華な『大坂城』じゃ！金箔瓦を散りばめた天下無双の城じゃぞ！"
+                },
+                {
+                    q: "信長様が本能寺で倒れた際、わしが備中高松城から超高速で引き返した作戦は？",
+                    options: ["中国大返し", "四国大返し", "九州大返し", "関東大返し"],
+                    answer: 0,
+                    exp: "『中国大返し』じゃ！200km以上の道のりをわずか数日で駆け抜けて光秀を討ったのじゃ！"
+                },
+                {
+                    q: "わしの馬印（戦場での目印）として有名な、おめでたい瓢箪（ひょうたん）は？",
+                    options: ["千成瓢箪", "百成瓢箪", "万成瓢箪", "金瓢箪"],
+                    answer: 0,
+                    exp: "『千成瓢箪（せんなりびょうたん）』じゃ！勝ち戦のたびに瓢箪を増やしていったのじゃ。"
+                },
+                {
+                    q: "全国の土地の広さや米の収穫量を調査し、度量衡を統一した政策は？",
+                    options: ["太閤検地", "刀狩令", "楽市楽座", "生類憐みの令"],
+                    answer: 0,
+                    exp: "『太閤検地（たいこうけんち）』じゃ！これによって全国の年貢を正確に把握したんじゃ。"
+                },
+                {
+                    q: "農民から武器を没収し、兵農分離を進めた有名な法令は？",
+                    options: ["刀狩令", "喧嘩両成敗", "惣無事令", "一国一城令"],
+                    answer: 0,
+                    exp: "『刀狩令（かたながりれい）』じゃ！集めた刀は大仏の釘に使ったんじゃよ。"
+                },
+                {
+                    q: "わしが京都の醍醐寺で催した、大勢の人々を招いた華やかな宴は？",
+                    options: ["醍醐の花見", "北野大茶湯", "吉野の紅葉狩り", "安土の大宴会"],
+                    answer: 0,
+                    exp: "『醍醐の花見』じゃ！700本の桜を植えさせ、盛大な宴を開いたんじゃ。"
+                },
+                {
+                    q: "信長様からわしが授かった愛嬌あるあだ名（呼び名）は何じゃ？",
+                    options: ["猿（ハゲネズミ）", "狸", "小僧", "河童"],
+                    answer: 0,
+                    exp: "『猿』じゃ！手紙ではハゲネズミとも書かれたが、身に余る光栄じゃった！"
+                },
+                {
+                    q: "わしが若い頃、一夜にして砦を築き上げたと伝わる美濃の城は？",
+                    options: ["墨俣一夜城", "長浜城", "小田原城", "岐阜城"],
+                    answer: 0,
+                    exp: "『墨俣（すのまた）一夜城』じゃ！木材を川から流して素早く組み立てたんじゃ！"
+                },
+                {
+                    q: "計算問題じゃ！金の瓢箪が1ケースに8個。それが6ケースあると合計いくつじゃ？",
+                    options: ["48個", "42個", "54個", "60個"],
+                    answer: 0,
+                    exp: "8 × 6 = 48個じゃ！商売上手な人間は計算も早いぞ！"
+                }
+            ],
+            ieyasu: [
+                {
+                    q: "わしの幼名（子供の頃の名前）を覚えておられるかな？",
+                    options: ["竹千代", "吉法師", "日吉丸", "松寿丸"],
+                    answer: 0,
+                    exp: "わしの幼名は『竹千代（たけちよ）』じゃ。幼少期は織田や今川の人質生活を送ったでの。"
+                },
+                {
+                    q: "天下分け目の戦い「関ヶ原の戦い」が行われたのは西暦何年じゃ？",
+                    options: ["1600年", "1582年", "1615年", "1868年"],
+                    answer: 0,
+                    exp: "慶長5年（1600年）じゃ！東軍を率いて石田三成ら西軍を打ち破った。"
+                },
+                {
+                    q: "わしがひらいた幕府と、その本拠地となった都市はどこじゃ？",
+                    options: ["江戸幕府（江戸）", "室町幕府（京都）", "鎌倉幕府（鎌倉）", "駿府幕府（駿府）"],
+                    answer: 0,
+                    exp: "慶長8年（1603年）に開いた『江戸幕府』じゃ。260年余りの平和の礎を築いた。"
+                },
+                {
+                    q: "わしの生き様を表した句「鳴かぬなら〇〇〇ホトトギス」。空欄に入る言葉は？",
+                    options: ["鳴くまで待とう", "殺してしまえ", "鳴かせてみせよう", "啼かせてみせよう"],
+                    answer: 0,
+                    exp: "『鳴くまで待とう』じゃ。信長公は殺し、秀吉公は鳴かせようとしたが、わしは耐え忍んだのだ。"
+                },
+                {
+                    q: "わしが愛好し、健康のために自ら調合もしていた趣味は何じゃ？",
+                    options: ["薬づくり（薬草学）", "ワイン造り", "絵画", "天体観測"],
+                    answer: 0,
+                    exp: "『薬づくり』じゃ！和漢薬を自ら調合し、長寿を全うしたのだぞ。"
+                },
+                {
+                    q: "徳川家の有名な家紋（三つ葉〇〇）の植物は何じゃ？",
+                    options: ["葵（アオイ）", "桐（キリ）", "菊（キク）", "藤（フジ）"],
+                    answer: 0,
+                    exp: "『三つ葉葵（みつばあおい）』じゃ！「この紋所が目に入らぬか」で有名じゃな。"
+                },
+                {
+                    q: "武田信玄公に完敗し、恐怖のあまり自画像（しかみ像）を描かせた戦いは？",
+                    options: ["三方ヶ原の戦い", "姉川の戦い", "小牧・長久手の戦い", "長篠の戦い"],
+                    answer: 0,
+                    exp: "『三方ヶ原の戦い』じゃ。敗北の悔しさを忘れぬよう、顔をしかめた自画像を描かせたのだ。"
+                },
+                {
+                    q: "わしが駿府城で隠居した後に呼ばれていた尊称は何じゃ？",
+                    options: ["大御所", "太閤", "太上皇", "将軍様"],
+                    answer: 0,
+                    exp: "『大御所（おおごしょ）』様じゃ。隠居後も江戸幕府の実権を握っておった。"
+                },
+                {
+                    q: "わしの忠実な家臣団「徳川四天王」に含まれない者は誰じゃ？",
+                    options: ["真田幸村", "酒井忠次", "本多忠勝", "井伊直政"],
+                    answer: 0,
+                    exp: "『真田幸村（信繁）』じゃ！幸村は大阪の陣でわしを追い詰めた宿敵じゃな（四天王は榊原康政含む）。"
+                },
+                {
+                    q: "計算じゃ。江戸幕府の参勤交代で大名が50家、それぞれ20人率いると何人じゃ？",
+                    options: ["1000人", "500人", "2000人", "1500人"],
+                    answer: 0,
+                    exp: "50 × 20 = 1000人じゃ！天下泰平のための緻密な計算じゃな。"
+                }
+            ]
+        };
+
+        /* ===================================================
+           STATE MANAGEMENT
+           =================================================== */
+        let currentWarlord = 'nobunaga'; // 'nobunaga', 'hideyoshi', 'ieyasu', 'mix'
+        let currentQuestions = [];
+        let questionIndex = 0;
+        let score = 0;
+        let combo = 0;
+        let audioEnabled = true;
+        let useGeminiTTS = false; // デフォルトは爆速（Web Speech API）
+        let currentEmotion = 'normal'; // 'normal', 'happy', 'angry'
+        let isSpeaking = false;
+        let currentAudio = null;
+
+        /* ===================================================
+           STREAMING_CHUNK:Canvas Drawing for 3 Warlords (Nobunaga, Hideyoshi, Ieyasu)...
+           =================================================== */
+        const canvas = document.getElementById('warlord-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Helper Crest Drawers
+        function drawOdaCrest(cx, cy, radius, color = '#ffffff') {
+            ctx.save();
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const angle = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+                const px = cx + Math.cos(angle) * (radius * 0.65);
+                const py = cy + Math.sin(angle) * (radius * 0.65);
+                ctx.moveTo(px, py);
+                ctx.arc(px, py, radius * 0.45, 0, Math.PI * 2);
+            }
+            ctx.fill();
+            ctx.fillStyle = '#18181b';
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawToyotomiCrest(cx, cy, radius, color = '#fbbf24') {
+            ctx.save();
+            ctx.fillStyle = color;
+            // Simplified 5-7 Paulownia Leaf
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + radius*0.2, radius*0.6, radius*0.4, 0, 0, Math.PI*2);
+            ctx.fill();
+            // 3 Stems
+            ctx.fillRect(cx - radius*0.15, cy - radius*0.6, radius*0.3, radius*0.7);
+            ctx.fillRect(cx - radius*0.5, cy - radius*0.3, radius*0.25, radius*0.5);
+            ctx.fillRect(cx + radius*0.25, cy - radius*0.3, radius*0.25, radius*0.5);
+            ctx.restore();
+        }
+
+        function drawTokugawaCrest(cx, cy, radius, color = '#10b981') {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI*2);
+            ctx.stroke();
+
+            ctx.fillStyle = color;
+            for (let i = 0; i < 3; i++) {
+                const angle = (i * 2 * Math.PI) / 3 - Math.PI / 2;
+                const px = cx + Math.cos(angle) * (radius * 0.4);
+                const py = cy + Math.sin(angle) * (radius * 0.4);
+                ctx.beginPath();
+                ctx.arc(px, py, radius * 0.38, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawWarlordPortrait() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const w = canvas.width;
+            const h = canvas.height;
+            const now = Date.now();
+
+            // Determine active display warlord for question
+            let activeWarlord = currentWarlord;
+            if (currentWarlord === 'mix' && currentQuestions[questionIndex]) {
+                activeWarlord = currentQuestions[questionIndex].warlordKey || 'nobunaga';
+            }
+
+            // --- 1. BACKGROUND ---
+            if (currentEmotion === 'happy') {
+                const grad = ctx.createRadialGradient(w/2, h/2, 10, w/2, h/2, 120);
+                grad.addColorStop(0, '#fef08a');
+                grad.addColorStop(0.5, '#f59e0b');
+                grad.addColorStop(1, '#451a03');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+            } else if (currentEmotion === 'angry') {
+                const grad = ctx.createRadialGradient(w/2, h/2, 10, w/2, h/2, 120);
+                grad.addColorStop(0, '#dc2626');
+                grad.addColorStop(0.6, '#7f1d1d');
+                grad.addColorStop(1, '#0f0b08');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+            } else {
+                // Warlord Specific Background
+                const grad = ctx.createRadialGradient(w/2, h/2, 20, w/2, h/2, 130);
+                if (activeWarlord === 'hideyoshi') {
+                    grad.addColorStop(0, '#78350f');
+                    grad.addColorStop(0.7, '#451a03');
+                    grad.addColorStop(1, '#170e07');
+                } else if (activeWarlord === 'ieyasu') {
+                    grad.addColorStop(0, '#064e3b');
+                    grad.addColorStop(0.7, '#022c22');
+                    grad.addColorStop(1, '#06130e');
+                } else { // Nobunaga
+                    grad.addColorStop(0, '#3f2e21');
+                    grad.addColorStop(0.8, '#241911');
+                    grad.addColorStop(1, '#120c08');
+                }
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+            }
+
+            ctx.save();
+            ctx.translate(w / 2, h / 2 + 12);
+
+            // Breathing Motion
+            const breatheY = Math.sin(now * 0.0025) * 1.2;
+            ctx.translate(0, breatheY);
+
+            // Mouth Gap for Speaking Animation
+            let mouthGap = 0;
+            if (isSpeaking) {
+                mouthGap = Math.abs(Math.sin(now * 0.02)) * 9 + 2;
+            } else {
+                mouthGap = (currentEmotion === 'angry') ? 6 : (currentEmotion === 'happy' ? 5 : 1.5);
+            }
+
+            // ==========================================
+            // DRAW WARLORD 1: ODA NOBUNAGA (織田信長)
+            // ==========================================
+            if (activeWarlord === 'nobunaga') {
+                // Kataginu Shoulders (Green Sharp Wings)
+                ctx.fillStyle = '#2d4a34';
+                ctx.strokeStyle = '#1a3020';
+                ctx.lineWidth = 2;
+
+                ctx.beginPath();
+                ctx.moveTo(-20, 35);
+                ctx.lineTo(-105, 50);
+                ctx.lineTo(-90, 110);
+                ctx.lineTo(-15, 110);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(20, 35);
+                ctx.lineTo(105, 50);
+                ctx.lineTo(90, 110);
+                ctx.lineTo(15, 110);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+
+                // Collar & Crests
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.moveTo(-18, 30); ctx.lineTo(0, 65); ctx.lineTo(18, 30);
+                ctx.closePath(); ctx.fill();
+
+                drawOdaCrest(-62, 62, 10, '#ffffff');
+                drawOdaCrest(62, 62, 10, '#ffffff');
+
+                // Neck & Face Contour (Long Oval Face)
+                ctx.fillStyle = '#c89567';
+                ctx.fillRect(-12, 10, 24, 32);
+
+                ctx.fillStyle = '#dcb085';
+                ctx.beginPath();
+                ctx.moveTo(-31, -38);
+                ctx.quadraticCurveTo(-35, 0, -26, 26);
+                ctx.quadraticCurveTo(-14, 42, 0, 44);
+                ctx.quadraticCurveTo(14, 42, 26, 26);
+                ctx.quadraticCurveTo(35, 0, 31, -38);
+                ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = '#5a3d28'; ctx.lineWidth = 1.8; ctx.stroke();
+
+                // Chonmage (Topknot)
+                ctx.fillStyle = '#18181b';
+                ctx.fillRect(-6, -72, 12, 26);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillRect(-7, -58, 14, 6);
+
+                // Eyes & Eyebrows (Sharp & Narrow)
+                ctx.strokeStyle = '#271b12'; ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(-23, -16); ctx.quadraticCurveTo(-14, -21, -6, -14);
+                ctx.moveTo(23, -16); ctx.quadraticCurveTo(14, -21, 6, -14);
+                ctx.stroke();
+
+                ctx.fillStyle = '#18181b';
+                ctx.beginPath();
+                ctx.ellipse(-14, -15, 3.5, 1.8, -0.2, 0, Math.PI * 2);
+                ctx.ellipse(14, -15, 3.5, 1.8, 0.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Slanted Eyebrows
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(-26, -21); ctx.lineTo(-7, -26);
+                ctx.moveTo(26, -21); ctx.lineTo(7, -26);
+                ctx.stroke();
+
+                // Nose & Distinctive Mustache
+                ctx.strokeStyle = '#7c4d2d'; ctx.lineWidth = 1.8;
+                ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(-2.5, 3); ctx.lineTo(0, 8); ctx.stroke();
+
+                ctx.fillStyle = '#18181b';
+                ctx.beginPath();
+                ctx.moveTo(-18, 17); ctx.quadraticCurveTo(0, 14, 18, 17);
+                ctx.quadraticCurveTo(25, 12, 0, 18); ctx.quadraticCurveTo(-25, 12, -18, 17);
+                ctx.fill();
+
+                // Mouth
+                ctx.fillStyle = '#6b1717';
+                ctx.beginPath(); ctx.ellipse(0, 24, 7, Math.max(1.2, mouthGap), 0, 0, Math.PI * 2); ctx.fill();
+
+            // ==========================================
+            // DRAW WARLORD 2: TOYOTOMI HIDEYOSHI (豊臣秀吉)
+            // ==========================================
+            } else if (activeWarlord === 'hideyoshi') {
+                // Gold Jinbaori / Red Kimono Collar
+                ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(-25, 30); ctx.lineTo(-85, 60); ctx.lineTo(-70, 110); ctx.lineTo(70, 110); ctx.lineTo(85, 60); ctx.lineTo(25, 30); ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath(); ctx.moveTo(-18, 30); ctx.lineTo(0, 70); ctx.lineTo(18, 30); ctx.fill();
+
+                drawToyotomiCrest(0, 80, 14, '#fbbf24');
+
+                // Face Contour (Monkey-like, Cheerful Rounded Chin)
+                ctx.fillStyle = '#d39e6a';
+                ctx.beginPath();
+                ctx.moveTo(-28, -32);
+                ctx.quadraticCurveTo(-38, 0, -24, 28);
+                ctx.quadraticCurveTo(0, 42, 24, 28);
+                ctx.quadraticCurveTo(38, 0, 28, -32);
+                ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = '#5a3d28'; ctx.lineWidth = 1.8; ctx.stroke();
+
+                // High Crown Hat (Ichie-Eboshi / Gold Crown)
+                ctx.fillStyle = '#18181b';
+                ctx.beginPath(); ctx.moveTo(-20, -32); ctx.lineTo(-12, -75); ctx.lineTo(12, -75); ctx.lineTo(20, -32); ctx.fill();
+                ctx.fillStyle = '#fbbf24'; ctx.fillRect(-14, -45, 28, 5);
+
+                // Expressive Friendly Eyes & Smile Wrinkles
+                ctx.strokeStyle = '#271b12'; ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.arc(-14, -12, 6, Math.PI * 0.8, Math.PI * 0.2, true);
+                ctx.arc(14, -12, 6, Math.PI * 0.8, Math.PI * 0.2, true);
+                ctx.stroke();
+
+                // Smile Creases
+                ctx.strokeStyle = '#a16207'; ctx.lineWidth = 1.2;
+                ctx.beginPath(); ctx.moveTo(-24, -8); ctx.quadraticCurveTo(-28, 6, -20, 18); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(24, -8); ctx.quadraticCurveTo(28, 6, 20, 18); ctx.stroke();
+
+                // Small Mustache & Wide Mouth
+                ctx.fillStyle = '#18181b';
+                ctx.beginPath(); ctx.ellipse(0, 15, 8, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+
+                ctx.fillStyle = '#6b1717';
+                ctx.beginPath(); ctx.ellipse(0, 22, 9, Math.max(2, mouthGap + 2), 0, 0, Math.PI * 2); ctx.fill();
+
+            // ==========================================
+            // DRAW WARLORD 3: TOKUGAWA IEYASU (徳川家康)
+            // ==========================================
+            } else if (activeWarlord === 'ieyasu') {
+                // Purple/Navy Grand Robe
+                ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = '#312e81'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(-25, 30); ctx.lineTo(-95, 55); ctx.lineTo(-80, 110); ctx.lineTo(80, 110); ctx.lineTo(95, 55); ctx.lineTo(25, 30); ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath(); ctx.moveTo(-20, 30); ctx.lineTo(0, 65); ctx.lineTo(20, 30); ctx.fill();
+
+                drawTokugawaCrest(-50, 65, 10, '#10b981');
+                drawTokugawaCrest(50, 65, 10, '#10b981');
+
+                // Face Contour (Round Plump Face & Big Earlobes - 福耳)
+                ctx.fillStyle = '#e2b387';
+                ctx.beginPath();
+                ctx.moveTo(-32, -30);
+                ctx.quadraticCurveTo(-42, 5, -30, 32);
+                ctx.quadraticCurveTo(0, 48, 30, 32);
+                ctx.quadraticCurveTo(42, 5, 32, -30);
+                ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = '#5a3d28'; ctx.lineWidth = 1.8; ctx.stroke();
+
+                // Big Earlobes (福耳)
+                ctx.beginPath(); ctx.ellipse(-38, 2, 7, 13, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.ellipse(38, 2, 7, 13, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+                // Head Court Cap (Sokutai Cap)
+                ctx.fillStyle = '#09090b';
+                ctx.beginPath(); ctx.arc(0, -32, 35, Math.PI, 0); ctx.fill();
+                ctx.fillRect(-8, -75, 16, 45);
+
+                // Calm Calm Eyes & Eyebrows
+                ctx.strokeStyle = '#271b12'; ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.moveTo(-22, -12); ctx.lineTo(-6, -12); ctx.moveTo(22, -12); ctx.lineTo(6, -12); ctx.stroke();
+
+                // Eyebrows
+                ctx.lineWidth = 2.8;
+                ctx.beginPath(); ctx.moveTo(-24, -20); ctx.lineTo(-8, -20); ctx.moveTo(24, -20); ctx.lineTo(8, -20); ctx.stroke();
+
+                // Neat Short Beard
+                ctx.fillStyle = '#27272a';
+                ctx.beginPath(); ctx.ellipse(0, 16, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
+
+                ctx.fillStyle = '#6b1717';
+                ctx.beginPath(); ctx.ellipse(0, 24, 7, Math.max(1.2, mouthGap), 0, 0, Math.PI * 2); ctx.fill();
+            }
+
+            ctx.restore();
+            requestAnimationFrame(drawWarlordPortrait);
+        }
+
+        /* ===================================================
+           STREAMING_CHUNK:Web Speech API Male Voice Implementation & Audio Controller...
+           =================================================== */
+
+        let bestMaleVoice = null;
+
+        // Find best Japanese Male Voice from browser
+        function updateSpeechVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            
+            // Priority search for Japanese Male Voices
+            bestMaleVoice = voices.find(v => v.lang.includes('ja') && (
+                v.name.includes('Male') || 
+                v.name.includes('Ichiro') || 
+                v.name.includes('Otoya') || 
+                v.name.includes('Keita') || 
+                v.name.includes('Takumi') ||
+                v.name.includes('Hattori') ||
+                v.name.includes('Google 日本語')
+            )) || voices.find(v => v.lang.includes('ja'));
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = updateSpeechVoices;
+            updateSpeechVoices();
+        }
+
+        // Web Speech API (爆速男声モード)
+        function speakWithWebSpeech(text) {
+            return new Promise((resolve) => {
+                if (!('speechSynthesis' in window)) {
+                    resolve();
+                    return;
+                }
+                window.speechSynthesis.cancel();
+
+                const uttr = new SpeechSynthesisUtterance(text);
+                uttr.lang = 'ja-JP';
+                
+                // 男性武将らしい重厚な低音に調整 (pitch: 0.45, rate: 0.95)
+                uttr.pitch = 0.45;
+                uttr.rate = 0.95;
+
+                if (bestMaleVoice) {
+                    uttr.voice = bestMaleVoice;
+                }
+
+                uttr.onstart = () => {
+                    isSpeaking = true;
+                    setSpeakingGlow(true);
+                };
+                uttr.onend = () => {
+                    isSpeaking = false;
+                    setSpeakingGlow(false);
+                    resolve();
+                };
+                uttr.onerror = () => {
+                    isSpeaking = false;
+                    setSpeakingGlow(false);
+                    resolve();
+                };
+
+                window.speechSynthesis.speak(uttr);
+            });
+        }
+
+        // Gemini TTS API (高音質AIモード)
+        async function speakWithGeminiTTS(text) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: `Say in a deep, powerful Japanese male warlord voice: ${text}` }]
+                }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: "Orus" } // Firm deep male voice
+                        }
+                    }
+                }
+            };
+
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) throw new Error("TTS API Error");
+
+            const data = await response.json();
+            const audioBase64 = data.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+            if (!audioBase64) throw new Error("No Audio Data");
+
+            const audioBytes = base64ToArrayBuffer(audioBase64);
+            const pcm16Array = new Int16Array(audioBytes);
+            const wavBlob = pcmToWav(pcm16Array, 24000);
+            return URL.createObjectURL(wavBlob);
+        }
+
+        function pcmToWav(pcm16Array, sampleRate) {
+            const numChannels = 1;
+            const dataSize = pcm16Array.length * 2;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+
+            function writeString(v, offset, str) {
+                for (let i = 0; i < str.length; i++) v.setUint8(offset + i, str.charCodeAt(i));
+            }
+
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeString(view, 8, 'WAVE');
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(view, 36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            let offset = 44;
+            for (let i = 0; i < pcm16Array.length; i++, offset += 2) {
+                view.setInt16(offset, pcm16Array[i], true);
+            }
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        function base64ToArrayBuffer(base64) {
+            const binaryString = window.atob(base64);
+            const bytes = new Uint8Array(binaryString.length);
+            for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
+            return bytes.buffer;
+        }
+
+        // Main Audio Controller
+        async function speakText(text) {
+            if (!audioEnabled) return;
+
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio = null;
+            }
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+            if (!useGeminiTTS) {
+                await speakWithWebSpeech(text);
+                return;
+            }
+
+            try {
+                isSpeaking = true;
+                setSpeakingGlow(true);
+                const audioUrl = await speakWithGeminiTTS(text);
+                const audio = new Audio(audioUrl);
+                currentAudio = audio;
+
+                audio.onended = () => { isSpeaking = false; setSpeakingGlow(false); };
+                audio.onerror = () => { speakWithWebSpeech(text); };
+                await audio.play();
+            } catch (err) {
+                await speakWithWebSpeech(text);
+            }
+        }
+
+        function setSpeakingGlow(active) {
+            const wrapper = document.getElementById('portrait-wrapper');
+            if (active) wrapper.classList.add('speaking-glow');
+            else wrapper.classList.remove('speaking-glow');
+        }
+
+        function toggleAudioMode() {
+            useGeminiTTS = !useGeminiTTS;
+            document.getElementById('audio-mode-text').textContent = useGeminiTTS ? "✨ 高音質AI" : "⚡ 爆速男声";
+            speakCurrentQuestion();
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const btnText = document.getElementById('audio-status-text');
+            const icon = document.getElementById('audio-icon');
+
+            if (audioEnabled) {
+                btnText.textContent = "音声ON";
+                icon.className = "fa-solid fa-volume-high";
+                speakCurrentQuestion();
+            } else {
+                btnText.textContent = "音声OFF";
+                icon.className = "fa-solid fa-volume-xmark";
+                if (currentAudio) currentAudio.pause();
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                isSpeaking = false;
+                setSpeakingGlow(false);
+            }
+        }
+
+        /* ===================================================
+           STREAMING_CHUNK:Game Flow, Warlord Selection & Quiz Logic...
+           =================================================== */
+
+        function setEmotion(emotion) {
+            currentEmotion = emotion;
+            const badge = document.getElementById('emotion-badge');
+            if (emotion === 'happy') {
+                badge.innerHTML = '✨ あっぱれ！（笑顔）';
+                badge.className = 'mt-2 px-3 py-0.5 rounded-full bg-amber-500 text-stone-950 font-bold text-[11px] shadow-lg animate-bounce';
+            } else if (emotion === 'angry') {
+                badge.innerHTML = '⚡ たわけが！（一喝）';
+                badge.className = 'mt-2 px-3 py-0.5 rounded-full bg-red-600 text-white font-bold text-[11px] shadow-lg animate-pulse';
+            } else {
+                badge.innerHTML = '👑 通常のお顔';
+                badge.className = 'mt-2 px-3 py-0.5 rounded-full bg-amber-900/80 border border-amber-500 text-[11px] font-bold text-amber-200 shadow-md';
+            }
+        }
+
+        function shuffleArray(arr) {
+            return [...arr].sort(() => Math.random() - 0.5);
+        }
+
+        function openStartModal() {
+            document.getElementById('start-modal').classList.remove('hidden');
+        }
+
+        function startGame(warlordKey) {
+            currentWarlord = warlordKey;
+            document.getElementById('start-modal').classList.add('hidden');
+            
+            // Prepare Question Pool
+            if (warlordKey === 'mix') {
+                const n = QUIZ_DATABASE.nobunaga.map(q => ({...q, warlordKey: 'nobunaga'}));
+                const h = QUIZ_DATABASE.hideyoshi.map(q => ({...q, warlordKey: 'hideyoshi'}));
+                const i = QUIZ_DATABASE.ieyasu.map(q => ({...q, warlordKey: 'ieyasu'}));
+                currentQuestions = shuffleArray([...n, ...h, ...i]).slice(0, 10);
+            } else {
+                const pool = QUIZ_DATABASE[warlordKey].map(q => ({...q, warlordKey: warlordKey}));
+                currentQuestions = shuffleArray(pool).slice(0, 10);
+            }
+
+            questionIndex = 0;
+            score = 0;
+            combo = 0;
+
+            // UI Adjustments
+            const nameBadge = document.getElementById('badge-warlord-name');
+            const bgCrest = document.getElementById('bg-crest-symbol');
+            const iconBox = document.getElementById('header-crest-icon');
+
+            if (warlordKey === 'nobunaga') {
+                nameBadge.textContent = "織田信長編";
+                iconBox.textContent = "織";
+                bgCrest.className = "fa-solid fa-shield-halved text-[240px] text-amber-500";
+            } else if (warlordKey === 'hideyoshi') {
+                nameBadge.textContent = "豊臣秀吉編";
+                iconBox.textContent = "豊";
+                bgCrest.className = "fa-solid fa-crown text-[240px] text-yellow-500";
+            } else if (warlordKey === 'ieyasu') {
+                nameBadge.textContent = "徳川家康編";
+                iconBox.textContent = "徳";
+                bgCrest.className = "fa-solid fa-leaf text-[240px] text-emerald-500";
+            } else {
+                nameBadge.textContent = "三英傑MIX";
+                iconBox.textContent = "英";
+                bgCrest.className = "fa-solid fa-dragon text-[240px] text-amber-400";
+            }
+
+            updateHeaderUI();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            setEmotion('normal');
+            document.getElementById('btn-next').classList.add('hidden');
+
+            const qData = currentQuestions[questionIndex];
+            const activeKey = qData.warlordKey;
+
+            // Warlord intro prefix
+            let warlordPrefix = "信長";
+            if (activeKey === 'hideyoshi') warlordPrefix = "秀吉";
+            if (activeKey === 'ieyasu') warlordPrefix = "家康";
+
+            document.getElementById('warlord-speech').textContent = `「${qData.q}」`;
+
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`opt-${i}`);
+                btn.disabled = false;
+                btn.className = "option-btn p-3.5 rounded-xl text-left flex items-center space-x-3 text-amber-100 font-bold text-sm sm:text-base";
+                btn.querySelector('.opt-text').textContent = qData.options[i];
+            }
+
+            updateHeaderUI();
+            speakCurrentQuestion();
+        }
+
+        function speakCurrentQuestion() {
+            if (questionIndex < currentQuestions.length) {
+                const qData = currentQuestions[questionIndex];
+                speakText(`問題じゃ。${qData.q}`);
+            }
+        }
+
+        function selectOption(index) {
+            const qData = currentQuestions[questionIndex];
+            const isCorrect = (index === qData.answer);
+            const activeKey = qData.warlordKey;
+
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`opt-${i}`).disabled = true;
+            }
+
+            const selectedBtn = document.getElementById(`opt-${index}`);
+
+            if (isCorrect) {
+                score++;
+                combo++;
+                setEmotion('happy');
+                selectedBtn.className = "option-btn p-3.5 rounded-xl text-left flex items-center space-x-3 text-white font-black bg-gradient-to-r from-emerald-600 to-emerald-500 border-2 border-emerald-300 shadow-lg";
+
+                let reaction = "あっぱれじゃ！大正解であるぞ！";
+                if (activeKey === 'hideyoshi') reaction = "でかした！見事大正解じゃよ！";
+                if (activeKey === 'ieyasu') reaction = "見事じゃ。焦らず正解を選べたな。";
+
+                document.getElementById('warlord-speech').textContent = `「${reaction} ${qData.exp}」`;
+                speakText(`${reaction} ${qData.exp}`);
+
+            } else {
+                combo = 0;
+                setEmotion('angry');
+                selectedBtn.className = "option-btn p-3.5 rounded-xl text-left flex items-center space-x-3 text-white font-black bg-gradient-to-r from-red-700 to-red-600 border-2 border-red-400 shadow-lg";
+                
+                const correctBtn = document.getElementById(`opt-${qData.answer}`);
+                correctBtn.className = "option-btn p-3.5 rounded-xl text-left flex items-center space-x-3 text-amber-200 font-bold border-2 border-emerald-400 bg-emerald-950/60";
+
+                let reaction = "たわけが！！間違えておるわ！";
+                if (activeKey === 'hideyoshi') reaction = "これこれ！しくじってしまったのう！";
+                if (activeKey === 'ieyasu') reaction = "喝！修行が足りんようじゃな。";
+
+                document.getElementById('warlord-speech').textContent = `「${reaction} ${qData.exp}」`;
+                speakText(`${reaction} ${qData.exp}`);
+            }
+
+            updateHeaderUI();
+            document.getElementById('btn-next').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            questionIndex++;
+            if (questionIndex >= currentQuestions.length) {
+                showFinalResults();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        function updateHeaderUI() {
+            document.getElementById('current-q-num').textContent = questionIndex + 1;
+            document.getElementById('total-q-num').textContent = currentQuestions.length || 10;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('combo-val').textContent = combo;
+        }
+
+        function showFinalResults() {
+            document.getElementById('result-modal').classList.remove('hidden');
+            document.getElementById('result-score').textContent = `${score} / ${currentQuestions.length}`;
+
+            let rank = "";
+            let desc = "";
+            let icon = "";
+
+            if (score === 10) {
+                rank = "天下布武・超神級";
+                desc = "「見事じゃ！天下人にふさわしい素晴らしい知識と知恵の持ち主である！」";
+                icon = "👑";
+                setEmotion('happy');
+            } else if (score >= 7) {
+                rank = "名軍師級";
+                desc = "「あっぱれ！我が軍臣として重用したいほどのお知恵であるぞ！」";
+                icon = "🏯";
+                setEmotion('happy');
+            } else if (score >= 4) {
+                rank = "一刀流・武士級";
+                desc = "「まずまずのお知恵じゃ。さらに歴史と学問に励むがよい！」";
+                icon = "⚔️";
+                setEmotion('normal');
+            } else {
+                rank = "うっかり足軽級";
+                desc = "「たわけが！修行が足りんわ！もう一度鍛え直してまいれ！」";
+                icon = "⚡";
+                setEmotion('angry');
+            }
+
+            document.getElementById('result-rank').textContent = rank;
+            document.getElementById('result-desc').textContent = desc;
+            document.getElementById('result-icon').textContent = icon;
+
+            speakText(`お知恵調べ終了じゃ！結果は${score}問正解。${desc}`);
+        }
+
+        // Initialize Canvas Loop
+        window.onload = function() {
+            drawWarlordPortrait();
+        };
+    </script>
+</body>
+</html>
